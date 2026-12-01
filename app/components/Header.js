@@ -730,7 +730,7 @@ const Header = () => {
     .zk-menu {
       display: flex !important;
       flex-wrap: nowrap !important;
-      justify-content: flex-start !important;
+      justify-content: center !important;
       gap: 0 !important;
       margin: 0 !important;
     }
@@ -824,7 +824,7 @@ const Header = () => {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "flex-start",
+                  justifyContent: "center",
                   gap: 28,
                   margin: 0,
                   padding: 0,
