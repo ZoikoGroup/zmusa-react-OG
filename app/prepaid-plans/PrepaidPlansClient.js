@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -28,7 +28,50 @@ import {
   Briefcase,
   Plane,
 } from "lucide-react";
+import { openPlanPurchaseModal } from "../components/Header";
 import styles from "./PrepaidPlans.module.css";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://zmapi.zoikomobile.co.uk";
+
+// Plans feed for each tab (same endpoints the other plan pages use).
+const TAB_ENDPOINTS = {
+  prepaid: "prepaid-plans",
+  postpaid: "postpaid-plans",
+  business: "business-plans",
+  travel: "travel-plans",
+};
+
+const TAB_LABELS = {
+  postpaid: "postpaid",
+  business: "business",
+  travel: "travel",
+};
+
+const CARD_COLORS = ["#16A34A", "#EA580C", "#E11D48", "#6366F1", "#2563EB", "#0891B2"];
+
+const normalize = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const formatPrice = (value) => {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return value;
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
+};
+
+const storageUrl = (path) => (path ? `${API_BASE_URL}/storage/${path}` : null);
+
+// Opens the same checkout modal the home page uses.
+const startCheckout = (apiPlan) =>
+  openPlanPurchaseModal(
+    apiPlan.title,
+    apiPlan.slug,
+    apiPlan.id,
+    apiPlan.price,
+    apiPlan.sale_price,
+    apiPlan.duration_type,
+    apiPlan.bq_id,
+    apiPlan.plan_type
+  );
 
 const plansCategories = [
   { id: "prepaid", label: "Prepaid Plans", active: true },
@@ -218,6 +261,62 @@ export default function PrepaidPlansClient() {
   const [selectedPlans, setSelectedPlans] = useState([]);
   const [broadbandModal, setBroadbandModal] = useState(null);
   const [openFaq, setOpenFaq] = useState(1);
+  // Plans loaded from the API, cached per tab: { prepaid: [...], postpaid: [...] }
+  const [apiPlans, setApiPlans] = useState({});
+  const [plansStatus, setPlansStatus] = useState({});
+
+  // Always load prepaid (needed for "Choose plan" on the prepaid cards),
+  // plus whichever tab is open, once per tab.
+  const [reloadKey, setReloadKey] = useState(0);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const tabs = Array.from(new Set(["prepaid", activeTab]));
+    tabs.forEach((tab) => {
+      if (apiPlans[tab] || plansStatus[tab] === "loading") return;
+      setPlansStatus((prev) => ({ ...prev, [tab]: "loading" }));
+      // Not cancelled on tab change: a feed that's already loading finishes and is cached.
+      fetch(`${API_BASE_URL}/api/v1/plans/${TAB_ENDPOINTS[tab]}`)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          if (!data?.success || !Array.isArray(data.data)) throw new Error("Bad response");
+          if (!mountedRef.current) return;
+          setApiPlans((prev) => ({ ...prev, [tab]: data.data }));
+          setPlansStatus((prev) => ({ ...prev, [tab]: "ready" }));
+        })
+        .catch(() => {
+          if (mountedRef.current) setPlansStatus((prev) => ({ ...prev, [tab]: "error" }));
+        });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, reloadKey]);
+
+  const retryTab = (tab) => {
+    setPlansStatus((prev) => ({ ...prev, [tab]: undefined }));
+    setReloadKey((k) => k + 1);
+  };
+
+  // "Choose plan" on the prepaid cards: find the same plan in the prepaid feed.
+  const choosePrepaidPlan = (plan) => {
+    const feed = apiPlans.prepaid || [];
+    const apiPlan =
+      feed.find((p) => normalize(p.title) === normalize(plan.name)) ||
+      feed.find((p) => normalize(p.slug) === normalize(plan.id));
+    if (apiPlan) {
+      startCheckout(apiPlan);
+    } else if (plansStatus.prepaid !== "loading") {
+      window.location.href = "/wireless-plans";
+    }
+  };
 
   const toggleComparePlan = (planId) => {
     setSelectedPlans((prev) => {
@@ -378,6 +477,125 @@ export default function PrepaidPlansClient() {
          ========================================================= */}
       <section id="plans-grid" className={styles.plansSection}>
         <div className={styles.sectionContainer}>
+          {activeTab !== "prepaid" && (
+            <>
+              {plansStatus[activeTab] === "error" ? (
+                <div style={{ textAlign: "center", padding: "48px 16px", color: "#230B38" }}>
+                  <p style={{ margin: "0 0 14px" }}>
+                    We couldn&apos;t load {TAB_LABELS[activeTab]} plans right now.
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.btnChoosePlan}
+                    style={{ maxWidth: 200, margin: "0 auto" }}
+                    onClick={() => retryTab(activeTab)}
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : !apiPlans[activeTab] ? (
+                <p role="status" style={{ textAlign: "center", padding: "48px 16px", color: "#6B5A78" }}>
+                  Loading {TAB_LABELS[activeTab]} plans...
+                </p>
+              ) : apiPlans[activeTab].length === 0 ? (
+                <p style={{ textAlign: "center", padding: "48px 16px", color: "#6B5A78" }}>
+                  No {TAB_LABELS[activeTab]} plans are available right now.
+                </p>
+              ) : (
+                <div className={styles.standardPlansGrid}>
+                  {apiPlans[activeTab].map((plan, idx) => {
+                    const color = CARD_COLORS[idx % CARD_COLORS.length];
+                    const image = storageUrl(plan.featured_image || plan.image_url);
+                    const features = Array.isArray(plan.features) ? plan.features.slice(0, 5) : [];
+                    const period = plan.duration_type ? `/${plan.duration_type}` : "";
+                    return (
+                      <div
+                        key={plan.id}
+                        className={styles.planCard}
+                        style={{ "--plan-color": color }}
+                      >
+                        <div className={styles.cardHeaderImgWrapper}>
+                          {image && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={image}
+                              alt={plan.title}
+                              className={styles.cardHeaderImg}
+                              loading="lazy"
+                            />
+                          )}
+                          <div
+                            className={styles.planNameBanner}
+                            style={{ backgroundColor: color }}
+                          >
+                            {plan.title?.trim()}
+                          </div>
+                        </div>
+
+                        <div className={styles.cardBody}>
+                          <div className={styles.cardPriceRow}>
+                            <div className={styles.priceContainer}>
+                              <span className={styles.priceValue}>
+                                ${formatPrice(plan.sale_price || plan.price)}
+                              </span>
+                              <span className={styles.pricePeriod}>{period}</span>
+                            </div>
+                            {plan.sub_title && (
+                              <p className={styles.planTagline}>{plan.sub_title.trim()}</p>
+                            )}
+                          </div>
+
+                          <ul className={styles.featuresList}>
+                            {features.map((f, i) => (
+                              <li key={i} className={styles.featureItem}>
+                                {f.icon_url ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={storageUrl(f.icon_url)}
+                                    alt=""
+                                    width={15}
+                                    height={15}
+                                    style={{ flexShrink: 0, marginTop: 1 }}
+                                  />
+                                ) : (
+                                  <Check size={15} style={{ color }} />
+                                )}
+                                <span>{f.text}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className={styles.cardActionButtons}>
+                            <Link
+                              href={`/plans/${plan.slug}`}
+                              className={styles.btnViewDetails}
+                              style={{ display: "block", textDecoration: "none", boxSizing: "border-box" }}
+                            >
+                              View plan details
+                            </Link>
+                            <button
+                              type="button"
+                              className={styles.btnChoosePlan}
+                              onClick={() => startCheckout(plan)}
+                            >
+                              Choose plan
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div className={styles.pricingDisclaimer}>
+                Prices are per line, before taxes and fees. See each plan&apos;s
+                details for full terms.
+              </div>
+            </>
+          )}
+
+          {activeTab === "prepaid" && (
+          <>
           {/* Row 1: 3 Standard Plan Cards */}
           <div className={styles.standardPlansGrid}>
             {standardPlans.map((plan) => {
@@ -481,7 +699,11 @@ export default function PrepaidPlansClient() {
                       >
                         View plan details
                       </button>
-                      <button type="button" className={styles.btnChoosePlan}>
+                      <button
+                        type="button"
+                        className={styles.btnChoosePlan}
+                        onClick={() => choosePrepaidPlan(plan)}
+                      >
                         Choose plan
                       </button>
                     </div>
@@ -557,7 +779,11 @@ export default function PrepaidPlansClient() {
                         >
                           View plan details
                         </button>
-                        <button type="button" className={styles.btnChoosePlan}>
+                        <button
+                          type="button"
+                          className={styles.btnChoosePlan}
+                          onClick={() => choosePrepaidPlan(plan)}
+                        >
                           Choose plan
                         </button>
                       </div>
@@ -623,6 +849,8 @@ export default function PrepaidPlansClient() {
             Hotspot use counts toward premium data. *International destination
             counts are being verified; see each plan&apos;s details.
           </div>
+          </>
+          )}
         </div>
       </section>
 
