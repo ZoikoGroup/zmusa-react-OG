@@ -1,7 +1,6 @@
 import Header from "./components/Header";
 import HomeLanding from "./components/HomeLanding";
 import Footer from "./components/Footer";
-import BlackFridayPopup from "./components/BlackFridayPopup";
 import { headingFont } from "./components/fonts";
 
 // SEO Metadata
@@ -19,7 +18,6 @@ export default function Home() {
         <HomeLanding />
       </main>
       <Footer />
-      <BlackFridayPopup />
     </>
   );
 }
