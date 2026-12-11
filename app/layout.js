@@ -55,6 +55,11 @@ const metaMap = {
     description:
       "Grab festive Christmas Phone Plan Deals 2025 with 30% OFF for 3 months + FREE activation and Refurbished Phones up to 40% OFF. Shop now!",
   },
+  "/holiday-sale-2026": {
+    title: "Holiday Sale 2026 | 50% Off Your First 6 Months | Zoiko Mobile",
+    description:
+      "Bring your own phone and pay half price for your first 6 paid months on selected Zoiko Mobile monthly plans. Offer ends January 10, 2027.",
+  },
   "/product-category/refurbished": {
     title: "Premium Refurbished Mobile Phone Deals | Zoiko Mobile USA",
     description:
