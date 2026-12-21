@@ -5,11 +5,11 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs"; // REQUIRED for Stripe
 export const dynamic = "force-dynamic"; // Prevent prerendering
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-08-27.basil",
-});
-
 export async function POST(req: Request) {
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+    apiVersion: "2025-08-27.basil",
+  });
+
   const body = await req.text();
   const sig = (await headers()).get("stripe-signature");
 
