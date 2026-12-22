@@ -23,16 +23,18 @@ jobs:
           command_timeout: 35m
           script_stop: true
           script: |
+            export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"
             set -e
+            export NODE_OPTIONS=--max-old-space-size=2048
             exec 9>/tmp/zoiko-deploy.lock
             flock 9
-            APP=/var/www/zoiko-zmus/app
-            NAME=zoiko-zmus
-            PORT=3003
+            APP=/home/lennox/zmusreact
+            NAME=zmusreact
+            PORT=3000
             BACKUP="$(dirname "$APP")/.next.backup"
             cd "$APP"
             apply_local_edits() {
-              LOCAL=/var/www/zoiko-zmus/local-edits.patch
+              LOCAL=/home/lennox/local-edits.patch
               if [ -f "$LOCAL" ]; then
                 if git apply --check "$LOCAL" 2>/dev/null; then git apply "$LOCAL" && echo "local edits re-applied"; else echo "WARNING: local-edits.patch no longer fits upstream; deploying plain main"; fi
               fi
