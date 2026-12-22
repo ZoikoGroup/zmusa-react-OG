@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import styles from "./HolidaySalePopup.module.css";
 
 // Holiday Sale 2026: offer ends Jan 10, 2027, 11:59 PM Eastern.
 const OFFER_END = new Date("2027-01-10T23:59:00-05:00").getTime();
 const OPEN_DELAY_MS = 1200;
+const SALE_URL = "/holiday-sale-2026";
 
 const SNOW = Array.from({ length: 18 }, (_, i) => ({
   left: (i * 53) % 100,
@@ -32,6 +34,11 @@ export default function HolidaySalePopup() {
   const [open, setOpen] = useState(false);
   const [time, setTime] = useState(null);
   const closeBtnRef = useRef(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    router.prefetch(SALE_URL);
+  }, [router]);
 
   useEffect(() => {
     if (Date.now() > OFFER_END) return;
@@ -61,6 +68,16 @@ export default function HolidaySalePopup() {
   if (!open) return null;
 
   const close = () => setOpen(false);
+
+  // Start navigation via the router *before* closing. Closing unmounts the
+  // <Link>, and Next's Link dispatches its navigation in a transition after
+  // onClick, so unmounting it first can drop the navigation.
+  const goToSale = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    router.push(SALE_URL);
+    close();
+  };
   const units = time
     ? [
         ["Days", time.days],
@@ -104,13 +121,19 @@ export default function HolidaySalePopup() {
           ×
         </button>
 
-        <div className={styles.imageSide}>
+        <Link
+          href={SALE_URL}
+          className={styles.imageSide}
+          onClick={goToSale}
+          tabIndex={-1}
+          aria-hidden="true"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/img/holiday-sale-2026/hero-woman-bulldog-skyline.webp"
-            alt="A woman smiling at her phone with her bulldog in front of a city skyline"
+            alt=""
           />
-        </div>
+        </Link>
 
         <div className={styles.content}>
           <span className={styles.badge}>🎁 HOLIDAY SALE 2026</span>
@@ -132,7 +155,7 @@ export default function HolidaySalePopup() {
             ))}
           </div>
 
-          <Link href="/holiday-sale-2026" className={styles.cta} onClick={close}>
+          <Link href={SALE_URL} className={styles.cta} onClick={goToSale}>
             Shop the Holiday Sale →
           </Link>
           <button type="button" className={styles.later} onClick={close}>

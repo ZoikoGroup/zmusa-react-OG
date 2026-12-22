@@ -70,9 +70,11 @@
 }
 
 .imageSide {
+  display: block;
   flex: 0 0 42%;
   position: relative;
   z-index: 1;
+  cursor: pointer;
 }
 .imageSide img {
   display: block;
