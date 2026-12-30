@@ -247,61 +247,47 @@ export default function HomeLanding() {
 
   return (
     <div className={styles.page}>
-      {/* HERO */}
+            {/* HERO */}
       <section className={styles.hero}>
         <div className={styles.container}>
           <div className={styles.heroContent}>
-            <span className={styles.heroKicker}>
-              ZOIKO MOBILE USA
-              <span className={styles.heroKickerLine} aria-hidden="true" />
-              <span className={styles.flag} aria-label="United States" role="img" />
-            </span>
             <h1 className={styles.heroTitle}>
               Wireless that <span className={styles.heroTitleGradient}>moves you.</span>
             </h1>
             <p className={styles.heroTagline}>The Animal &amp; Music Loving Network.&trade;</p>
             <span className={styles.heroSwoosh} aria-hidden="true" />
-            <p className={styles.heroPrice}>
-              Plans from $15/mo per line, before taxes and fees.{" "}
-              <Link href="/terms-and-conditions">See plan terms</Link>
+            <p className={styles.heroText}>
+              Affordable, flexible wireless plans for people who love their pets, their music
+              and the freedom to stay connected across the USA.
             </p>
+            <div className={styles.priceRow}>
+              <p className={styles.pricePill}>
+                Plans from <strong>$13</strong> per month per line
+              </p>
+              <Link href="/terms-and-conditions" className={styles.terms}>
+                See plan terms
+              </Link>
+            </div>
             <div className={styles.heroActions}>
               <Link href="#plans" className={styles.btnPrimary}>
-                Compare plans <ArrowRight size={16} strokeWidth={2.4} />
+                Explore Plans <ArrowRight size={16} strokeWidth={2.4} />
               </Link>
-              <a
-                href={COVERAGE_MAP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.btnOutlineLight}
-              >
-                Check coverage <ArrowRight size={16} strokeWidth={2.4} />
-              </a>
+              <Link href="/byod-plans" className={styles.btnOutlineLight}>
+                Bring Your Phone <ArrowRight size={16} strokeWidth={2.4} />
+              </Link>
             </div>
             <ul className={styles.heroPillars}>
               <li>
-                <Signal size={26} strokeWidth={2} />
-                <span>
-                  Flexible
-                  <br />
-                  Wireless Plans
-                </span>
+                <Signal size={22} />
+                <span>Flexible<br />Wireless Plans</span>
               </li>
               <li>
-                <PawPrint size={26} strokeWidth={2} />
-                <span>
-                  Supporting
-                  <br />
-                  Animal Welfare
-                </span>
+                <PawPrint size={22} />
+                <span>Supporting<br />Animal Welfare</span>
               </li>
               <li>
-                <Music size={26} strokeWidth={2} />
-                <span>
-                  Music, Events
-                  <br />
-                  &amp; Exclusives
-                </span>
+                <Music size={22} />
+                <span>Music, Events<br />&amp; Exclusives</span>
               </li>
             </ul>
           </div>
