@@ -186,73 +186,39 @@
 /* =========================================
    HERO
 ========================================= */
+
+/* =========================================
+   HERO
+========================================= */
 .hero {
   position: relative;
-  /* Follow the artwork's 1440x685 ratio so the wave always sits at the bottom */
-  min-height: clamp(600px, 47.57vw, 820px);
+  min-height: clamp(580px, 50vw, 820px);
   display: flex;
   align-items: center;
-  padding: 48px 0 110px;
+  padding: 48px 0 96px;
   color: #ffffff;
-  background-color: #1b1c5c;
-  background-image: url("/img/home/home-hero.webp");
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+  background: #1b1c5c url("/img/home/hero.png") center bottom / cover no-repeat;
 }
 
-.hero > .container {
-  width: 100%;
-}
-
-.heroContent {
-  max-width: 600px;
-}
-
-@media (min-width: 1200px) {
-  .heroContent {
-    margin-left: 27px;
-  }
-}
-
-.heroKicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 14px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.32em;
-}
-
-.heroKickerLine {
-  width: 48px;
-  height: 2px;
-  background-color: rgba(255, 255, 255, 0.7);
-}
-
-.flag {
-  width: 40px;
-  height: 22px;
-  border-radius: 2px;
-  background:
-    linear-gradient(#3c3b6e, #3c3b6e) 0 0 / 45% 54% no-repeat,
-    repeating-linear-gradient(#b22234 0 1.7px, #ffffff 1.7px 3.4px);
-}
+.hero > .container { width: 100%; }
+.heroContent { max-width: 540px; }
 
 .heroTitle {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   font-family: var(--heading);
   font-size: clamp(42px, 4.75vw, 68px);
   font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 
 .heroTitleGradient {
   display: block;
-  background: linear-gradient(90deg, #ff8a00 0%, #ff4d4d 45%, #e0115f 100%);
+  width: fit-content;
+  padding-right: 0.1em;
+  font-style: italic;
+  background: linear-gradient(90deg, #f7147f 20%, #ff5a4f 60%, #ffb01f 90%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -261,74 +227,66 @@
 .heroTagline {
   margin: 0;
   font-family: var(--heading);
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: clamp(19px, 1.8vw, 25px);
   font-style: italic;
-  font-weight: 500;
-  color: #ffffff;
 }
 
 .heroSwoosh {
   display: block;
-  width: 280px;
+  width: 260px;
   max-width: 70%;
   height: 4px;
-  margin: 10px 0 24px 70px;
+  margin: 10px 0 14px;
   border-radius: 999px;
   background: linear-gradient(90deg, #e0115f, #ff9a1f);
-  transform: rotate(-1.5deg);
 }
 
-.heroPrice {
-  margin: 0 0 22px;
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.92);
-}
+.heroText { margin: 0 0 24px; max-width: 490px; font-size: 16px; line-height: 1.45; }
 
-.heroPrice a {
-  font-weight: 700;
-  color: #ffffff;
-  text-decoration: underline;
-}
-
-.heroActions {
+.priceRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
-  margin-bottom: 36px;
+  align-items: center;
+  gap: 12px 28px;
+  margin-bottom: 18px;
 }
 
-.heroPillars {
+.pricePill {
   display: flex;
+  align-items: baseline;
+  gap: 6px;
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding: 7px 24px;
+  border-radius: 999px;
+  background: var(--pink);
+  font-size: 14px;
+  font-weight: 700;
 }
+
+.pricePill strong { font-size: 24px; font-weight: 800; }
+.terms { font-size: 13px; font-weight: 600; color: #ffffff; text-decoration: underline; }
+.terms:hover { color: var(--pink-light); }
+
+.heroActions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 34px; }
+.hero .btnPrimary,
+.hero .btnOutlineLight { padding: 14px 24px; font-size: 16px; }
+
+.heroPillars { display: flex; flex-wrap: wrap; row-gap: 12px; margin: 0; padding: 0; list-style: none; }
 
 .heroPillars li {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 0 34px;
-  text-align: center;
+  padding: 0 18px;
   font-family: var(--heading);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-.heroPillars li:first-child {
-  padding-left: 0;
-}
-
-.heroPillars li + li {
-  border-left: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.heroPillars svg {
-  color: #ff5a9a;
-}
+.heroPillars li:first-child { padding-left: 0; }
+.heroPillars li + li { border-left: 1px solid rgba(255, 255, 255, 0.3); }
+.heroPillars svg { flex-shrink: 0; color: #ff2d8f; }
 
 /* =========================================
    QUICK LINKS
